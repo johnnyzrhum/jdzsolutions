@@ -119,7 +119,7 @@
     { n: 'Pittsburgh', c: [-79.99, 40.44], g: 'us' },
     { n: 'San Francisco', c: [-122.42, 37.77], g: 'us' },
     { n: 'Seattle', c: [-122.33, 47.61], g: 'us' },
-    { n: 'Tampa', c: [-82.46, 27.95], g: 'us', noLine: true },
+    { n: 'Tampa Bay', c: [-82.46, 27.95], g: 'us', noLine: true },
     { n: 'Washington, D.C.', c: [-77.04, 38.91], g: 'us' },
     { n: 'Austin', c: [-97.74, 30.27], g: 'us' },
     // Other pro-sports markets (NBA, MLB, NHL) not covered above.
