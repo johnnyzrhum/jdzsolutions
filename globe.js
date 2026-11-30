@@ -267,6 +267,7 @@
   function draw(lonDeg) {
     var L0 = lonDeg * rad;
     R = BASE_R * zoom;
+    var ta = zoom > 1 ? 'none' : 'pan-y'; if (svg.style.touchAction !== ta) svg.style.touchAction = ta;
     q('.gs-limb').setAttribute('r', f(R));
     var deco = Math.max(0, 1 - (zoom - 1) / 0.6);   // rings and base fade out as it zooms in
     q('.gs-rings').style.opacity = .75 * deco; q('.gs-base').style.opacity = .85 * deco;
@@ -364,7 +365,7 @@
   }
   svg.addEventListener('pointerdown', function (e) {
     downX = e.clientX; downY = e.clientY; downTarget = e.target;
-    dragging = true; id = e.pointerId; lastX = e.clientX; lastY = e.clientY; lastT = e.timeStamp; vel = 0; mouse = e.pointerType === 'mouse';
+    dragging = true; id = e.pointerId; lastX = e.clientX; lastY = e.clientY; lastT = e.timeStamp; vel = 0; mouse = e.pointerType === 'mouse' || zoom > 1;   // when zoomed in, touch can tilt too
     clearTimeout(homeTimer);
     if (raf) { cancelAnimationFrame(raf); raf = null; }
     try { svg.setPointerCapture(id); } catch (err) {} svg.style.cursor = 'grabbing';
@@ -374,7 +375,8 @@
     var scale = 180 / svg.getBoundingClientRect().width / zoom;   // a full drag across turns it about half way
     var d = -(e.clientX - lastX) * scale;
     lon += d; vel = d; lastX = e.clientX; lastT = e.timeStamp;
-    // Mouse only: drag up or down to tilt (phones keep vertical swipes for scrolling).
+    // Drag up or down to tilt: always with a mouse; with a finger only while zoomed in
+    // (zoomed out, vertical swipes scroll the page).
     if (mouse) { setTilt(tilt + (e.clientY - lastY) * scale); lastY = e.clientY; }
     if (!moveFrame) moveFrame = requestAnimationFrame(function () { moveFrame = null; draw(lon); });
   });
