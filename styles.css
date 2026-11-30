@@ -15,13 +15,14 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; background-color: #01050b; }
 body {
   margin: 0;
   color: var(--white);
   background:
     radial-gradient(circle at 72% 8%, rgba(10, 103, 255, .16), transparent 28rem),
     linear-gradient(180deg, #01050b 0%, #030914 55%, #01050b 100%);
+  background-color: #01050b;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
