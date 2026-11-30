@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
-  <style>.flow{animation:flow 1.6s linear infinite}@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}@media (prefers-reduced-motion: reduce){.flow{animation:none}}</style>
+  <style>.flow{animation:flow 1.6s linear infinite}@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 3s ease-out infinite}@keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}@media (prefers-reduced-motion: reduce){.flow,.pulse{animation:none}}</style>
   <defs>
     <radialGradient id="g" cx="50%" cy="40%" r="60%">
       <stop offset="0" stop-color="#0b68ff" stop-opacity=".34"/>
@@ -10,7 +10,7 @@
       <feGaussianBlur stdDeviation="5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-  </defs>
+  <filter id="aglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="800" height="620" fill="url(#g)"/>
   <g transform="translate(400 305)" fill="none" stroke="#1598ff" filter="url(#glow)">
     <circle r="210" stroke-width="3"/>
@@ -40,14 +40,17 @@
   </g>
 
   <g fill="none" stroke-linecap="round" filter="url(#glow)">
-    <path d="M278 253 Q359.0 134.0 440 155" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
-    <path d="M280 259 Q400.0 172.0 520 265" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
-    <path d="M266 251 Q240.0 206.0 214 221" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
-    <path d="M278 267 Q414.0 273.5 550 400" stroke="#bff3ff" stroke-width="1.5" stroke-dasharray="2 8" opacity=".6"/>
+    <path d="M290 265 Q365.0 140.0 440 155" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M292 271 Q406.0 178.0 520 265" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M278 263 Q246.0 212.0 214 221" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M290 279 Q420.0 279.5 550 400" stroke="#bff3ff" stroke-width="1.5" stroke-dasharray="2 8" opacity=".6"/>
   </g>
   <g filter="url(#glow)">
-    <path d="M249.3 239.0 L264.9 239.0 L265.5 241.0 L275.8 241.7 L281.8 242.1 L283.0 240.7 L286.3 241.0 L286.6 244.4 L287.5 247.8 L289.0 251.2 L290.5 254.0 L291.7 256.7 L291.4 258.7 L292.6 262.1 L293.8 264.9 L294.7 268.3 L294.7 271.7 L294.1 274.4 L292.9 277.1 L291.4 278.8 L289.3 279.0 L288.1 277.8 L286.9 274.7 L284.5 273.0 L283.3 270.0 L282.1 267.9 L280.3 264.9 L278.8 262.5 L278.5 259.7 L278.2 257.0 L278.8 254.3 L277.9 252.3 L276.1 250.9 L274.3 248.5 L272.5 246.5 L270.3 245.5 L268.5 246.1 L266.4 247.5 L264.3 248.2 L262.8 247.8 L262.5 246.1 L260.7 244.8 L257.1 243.2 L253.5 243.1 L250.8 243.6 L249.9 243.8 L250.2 242.4 L249.3 240.7Z" fill="#e8fbff" fill-opacity=".35" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="440" cy="155" r="6" fill="#ffffff"/><circle cx="214" cy="221" r="6" fill="#ffffff"/><circle cx="520" cy="265" r="6" fill="#ffffff"/>
     <circle cx="550" cy="400" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>
+  </g>
+  <g filter="url(#aglow)">
+    <circle class="pulse" cx="284" cy="271" r="14" fill="none" stroke="#ffb547" stroke-width="1.5"/>
+    <path d="M261.3 251.0 L276.9 251.0 L277.5 253.0 L287.8 253.7 L293.8 254.1 L295.0 252.7 L298.3 253.0 L298.6 256.4 L299.5 259.8 L301.0 263.2 L302.5 266.0 L303.7 268.7 L303.4 270.7 L304.6 274.1 L305.8 276.9 L306.7 280.3 L306.7 283.7 L306.1 286.4 L304.9 289.1 L303.4 290.8 L301.3 291.0 L300.1 289.8 L298.9 286.7 L296.5 285.0 L295.3 282.0 L294.1 279.9 L292.3 276.9 L290.8 274.5 L290.5 271.7 L290.2 269.0 L290.8 266.3 L289.9 264.3 L288.1 262.9 L286.3 260.5 L284.5 258.5 L282.3 257.5 L280.5 258.1 L278.4 259.5 L276.3 260.2 L274.8 259.8 L274.5 258.1 L272.7 256.8 L269.1 255.2 L265.5 255.1 L262.8 255.6 L261.9 255.8 L262.2 254.4 L261.3 252.7Z" fill="#ffb547" fill-opacity=".35" stroke="#ffc766" stroke-width="2" stroke-linejoin="round"/>
   </g>
 </svg>
