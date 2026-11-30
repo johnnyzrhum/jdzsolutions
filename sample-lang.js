@@ -1,9 +1,9 @@
 // Voice-over language picker on the Agencies samples. One choice switches the video, the
 // landing-page preview and the postcard images together. If a translated postcard image is
 // missing (e.g. a Hindi back the handwriting font cannot draw), the English one stays and a
-// short note says so. English captions only match the English voice-over, so they are removed
-// for other languages.
+// short note says so. Captions follow the chosen voice-over language.
 (function () {
+  var LABEL = { es: 'Español', it: 'Italiano', fr: 'Français', hi: 'हिन्दी' };
   var NOTE = { es: 'Se muestra en inglés', it: 'Mostrato in inglese', fr: 'Affiché en anglais', hi: 'अंग्रेज़ी में दिखाया गया है' };
 
   function withLang(url, lang) {
@@ -48,12 +48,21 @@
       // Video: switch only if that language's file exists; otherwise stay on English.
       var videoUrl = en ? english : 'assets/video/sample-' + name + '-' + lang + '.mp4?v=1';
       exists(videoUrl, function (ok) {
+        if (select.value !== lang) return; // a newer choice wins
         var useEn = en || !ok;
         video.pause();
         source.setAttribute('src', useEn ? english : videoUrl);
-        if (track) {
-          if (useEn) { if (!track.parentNode) video.appendChild(track); }
-          else if (track.parentNode) { track.parentNode.removeChild(track); }
+        // One caption track at a time, matching the voice-over language.
+        var old = video.querySelector('track');
+        if (old) old.parentNode.removeChild(old);
+        if (useEn) { if (track) video.appendChild(track); }
+        else {
+          var t = document.createElement('track');
+          t.kind = 'captions';
+          t.src = 'assets/video/sample-' + name + '-' + lang + '.vtt?v=1';
+          t.srclang = lang;
+          t.label = LABEL[lang];
+          video.appendChild(t);
         }
         video.load();
       });
@@ -62,6 +71,7 @@
       if (phone) {
         var phoneUrl = en ? phoneEn.src : withLang(phoneEn.src, lang);
         exists(phoneUrl, function (ok) {
+          if (select.value !== lang) return;
           var useEn = en || !ok;
           var playing = !phone.paused;
           phone.setAttribute('poster', useEn ? phoneEn.poster : withLang(phoneEn.poster, lang));
