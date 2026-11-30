@@ -3,6 +3,9 @@
 // Replaces the static fallback image in .globe-wrap. Data comes from globe-data.js.
 (function () {
   var D = window.GLOBE_DATA; if (!D) return;
+  // Phones: a lighter globe. No zoom, no glow filters, no moving dashes, fewer points per frame.
+  var LITE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 768;
+  var STEP = LITE ? 2 : 1, ARC_N = LITE ? 24 : 60;
   var BASE_R = 250, ZOOM_IN = 2.6, zoom = 1, R = BASE_R, CX = 400, CY = 288, NS = 'http://www.w3.org/2000/svg';
   var REST_LON = D.places.fl[0] + 13, REST_LAT = 26, LAT0 = REST_LAT * Math.PI / 180, TILT = 25;
   var rad = Math.PI / 180;
@@ -19,7 +22,7 @@
     var out = [];
     D.land.forEach(function (ring) {
       var any = false, s = '';
-      for (var i = 0; i < ring.length; i++) {
+      for (var i = 0; i < ring.length; i += STEP) {
         var p = proj(ring[i][0], ring[i][1], L0);
         if (p[2] > 0) any = true; else { var q = limb(p[0], p[1]); p[0] = q[0]; p[1] = q[1]; }
         s += (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1]);
@@ -32,7 +35,7 @@
     var s = '';
     D.land.forEach(function (ring) {
       var pen = false;
-      for (var i = 0; i <= ring.length; i++) {
+      for (var i = 0; i <= ring.length; i += STEP) {
         var pt = ring[i % ring.length], p = proj(pt[0], pt[1], L0);
         if (p[2] > 0.02) { s += (pen ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1]); pen = true; } else pen = false;
       }
@@ -50,8 +53,8 @@
   function arc(a, b, L0) {
     var A = vec(a[0], a[1]), B = vec(b[0], b[1]);
     var d = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))), sn = Math.sin(d) || 1, s = '', pen = false;
-    for (var i = 0; i <= 60; i++) {
-      var t = i / 60, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn;
+    for (var i = 0; i <= ARC_N; i++) {
+      var t = i / ARC_N, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn;
       var x = k1 * A[0] + k2 * B[0], y = k1 * A[1] + k2 * B[1], z = k1 * A[2] + k2 * B[2];
       var lon = Math.atan2(y, x) / rad, lat = Math.asin(z) / rad, h = 1 + LIFT(d) * Math.sin(Math.PI * t);
       var p = proj(lon, lat, L0, h), vis = p[2] > 0 || Math.hypot(p[0] - CX, p[1] - CY) > R;
@@ -75,6 +78,10 @@
     '<g fill="none" stroke-linecap="round" filter="url(#gs-glow)" class="gs-arcs"></g><g filter="url(#gs-glow)" class="gs-dots"></g>' +
     '<g filter="url(#gs-aglow)"><circle class="gs-pulse" r="12" fill="none" stroke="#ffb547" stroke-width="1.5"/><path class="gs-fl" fill="#ffb547" fill-opacity=".45" stroke="#ffc766" stroke-width="1.6" stroke-linejoin="round"/></g>' +
     '<g class="gs-base" transform="translate(400 568)" fill="none" stroke="#1598ff" opacity=".85" filter="url(#gs-glow)"><ellipse rx="235" ry="42" stroke-width="3"/><ellipse rx="180" ry="28" stroke-width="2"/><ellipse rx="110" ry="16" stroke-width="2"/></g>';
+  if (LITE) {
+    Array.prototype.forEach.call(svg.querySelectorAll('[filter]'), function (g) { g.removeAttribute('filter'); });
+    svg.classList.add('gs-lite');
+  }
   img.replaceWith(svg);
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
@@ -205,7 +212,7 @@
   CITIES.forEach(function (city) {
     var future = city.g === 'au' || city.g === 'ca';
     var us = city.g === 'us';
-    if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1 : us ? .9 : 1.2, 'stroke-dasharray': future ? '1.5 7' : us ? '3 6' : '5 7', opacity: future ? .5 : us ? .45 : .65, 'class': future ? '' : 'gs-flow' }, gArcs);
+    if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1 : us ? .9 : 1.2, 'stroke-dasharray': future ? '1.5 7' : us ? '3 6' : '5 7', opacity: future ? .5 : us ? .45 : .65, 'class': future || LITE ? '' : 'gs-flow' }, gArcs);
     city.dot = el('circle', future ? { r: 3, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.3 } : { r: 2.8, fill: '#ffffff' }, gDots);
     city.hit = el('circle', { r: 8, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
     city.hit.__city = city;
@@ -261,7 +268,7 @@
     pulse.style.display = q('.gs-fl').style.display = fp[2] > 0 ? '' : 'none';
   }
   // No motion on its own. Drag (mouse) or swipe sideways (touch) to spin it; it coasts to a stop.
-  var lastTap = 0, tapX = 0, tapY = 0, downX = 0, downY = 0, downTarget = null, lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
+  var moveFrame = null, lastTap = 0, tapX = 0, tapY = 0, downX = 0, downY = 0, downTarget = null, lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
   function setTilt(t) {
     var lo = zoom > 1 ? -60 : REST_LAT - TILT, hi = zoom > 1 ? 70 : REST_LAT + TILT;
     tilt = Math.max(lo, Math.min(hi, t)); LAT0 = tilt * Math.PI / 180;
@@ -272,7 +279,7 @@
   var hint = document.createElement('p');
   hint.className = 'globe-hint';
   var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-  hint.textContent = 'Drag to explore \u00b7 ' + (fine ? 'Double-click' : 'Double-tap') + ' to zoom';
+  hint.textContent = LITE ? 'Swipe to explore' : 'Drag to explore \u00b7 ' + (fine ? 'Double-click' : 'Double-tap') + ' to zoom';
   svg.insertAdjacentElement('afterend', hint);
   wrap.appendChild(pop);
 
@@ -348,7 +355,7 @@
     lon += d; vel = d; lastX = e.clientX; lastT = e.timeStamp;
     // Mouse only: drag up or down to tilt (phones keep vertical swipes for scrolling).
     if (mouse) { setTilt(tilt + (e.clientY - lastY) * scale); lastY = e.clientY; }
-    draw(lon);
+    if (!moveFrame) moveFrame = requestAnimationFrame(function () { moveFrame = null; draw(lon); });
   });
   function end(e) {
     if (!dragging || e.pointerId !== id) return;
@@ -357,7 +364,7 @@
     if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
       // Two quick taps (or a double-click) zoom in on that spot, or back out.
       if (e.timeStamp - lastTap < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) {
-        lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return;
+        if (!LITE) { lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return; }
       }
       lastTap = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
       if (downTarget && downTarget.__city) openPop(downTarget.__city); else closePop();
