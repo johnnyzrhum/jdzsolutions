@@ -18,6 +18,7 @@
     p.figure.style.minHeight = '';
     document.body.style.overflow = '';
     p.video.pause();
+    p.video.removeAttribute('tabindex');
     window.scrollTo(0, p.scrollY);
     p.button.focus({ preventScroll: true });
   }
@@ -50,6 +51,7 @@
       button.textContent = 'Close';
       button.setAttribute('aria-label', 'Close expanded video');
       document.body.style.overflow = 'hidden';
+      video.setAttribute('tabindex', '0');
     });
 
     player.addEventListener('click', function (e) {
@@ -58,6 +60,13 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape') { close(); return; }
+    // Keep keyboard focus inside the expanded player (video controls and the Close button).
+    if (e.key !== 'Tab' || !open) return;
+    var first = open.video, last = open.button;
+    var active = document.activeElement;
+    if (!open.player.contains(active)) { e.preventDefault(); last.focus(); return; }
+    if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
   });
 })();

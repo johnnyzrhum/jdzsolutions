@@ -1,6 +1,6 @@
 # JDZ Solutions landing page
 
-This folder contains a complete responsive one-page website for GitHub Pages.
+Static website for JDZ Solutions (HTML, CSS and JavaScript, no build step), published with GitHub Pages.
 
 ## Files
 
@@ -22,21 +22,17 @@ This folder contains a complete responsive one-page website for GitHub Pages.
 5. Choose `main` and `/ (root)`, then save.
 6. GitHub will publish the site.
 
-## Connect `jdzsolutions.co`
+## Domain
 
-The included `CNAME` file contains:
+The `CNAME` file contains `www.jdzsolutions.co`, so the site is served at `https://www.jdzsolutions.co`. The apex `jdzsolutions.co` redirects to `www`. DNS is at Porkbun; use the values shown in the repository's **Settings → Pages** if they change.
 
-`jdzsolutions.co`
+## Contact forms
 
-At Porkbun, add the DNS records GitHub currently instructs you to use for an apex domain, then add `www` as a CNAME to your GitHub Pages hostname if desired. GitHub's required DNS values can change, so use the current values displayed in your repository's Pages settings.
+All forms post to the live Formspree endpoint `https://formspree.io/f/xpqvvvor` (homepage, `demo-assessment.html`, `beta.html`, `agencies.html` and `hello/index.html`). `form-ajax.js` submits them in the background and either opens `thank-you.html` or, on `/hello`, shows the thank-you in place. Formspree's spam filter can catch real messages: check its Spam tab.
 
-## Contact form
+## Campaign page
 
-The form is prepared for Formspree but the action currently contains:
-
-`https://formspree.io/f/REPLACE_WITH_YOUR_FORM_ID`
-
-Create a free Formspree form, copy its endpoint, and replace that placeholder in `index.html`. Until then, the email link `hello@jdzsolutions.co` works normally.
+`/hello` (`hello/index.html`) is the postcard campaign page: noindex, not in the sitemap, not linked from the site. `?ref=<agency>` is carried into the form. `/hello/agencies` and any `agencies.html?ref=...` link redirect to `/hello/` with the ref kept.
 
 ## Edit text
 

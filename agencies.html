@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>
     // Old printed/landing-page links carry ?ref=<agency>; send those visitors to the campaign page.
-    if (/[?&]ref=/.test(location.search)) location.replace('/hello/' + location.search + location.hash);
+    if (/[?&]ref=/.test(location.search)) location.replace('/hello/' + location.search);
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="One cinematic master, infinite versions, every medium: video, print, digital and social. Flipick Video Studio for agencies, with JDZ Solutions helping you put it to work.">
@@ -19,6 +19,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="JDZ Solutions. Human Centered. Forward Thinking. Only Solutions.">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://www.jdzsolutions.co/agencies.html">
   <title>For Agencies | JDZ Solutions</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -399,8 +400,8 @@
   <script src="forms.js?v=3"></script>
   <script src="form-ajax.js"></script>
   <script src="cine-tabs.js?v=4"></script>
-  <script src="video-expand.js"></script>
-  <script src="phone-loop.js"></script>
+  <script src="video-expand.js?v=2"></script>
+  <script src="phone-loop.js?v=2"></script>
   <script src="term-tip.js"></script>
   <script src="float-cta.js"></script>
 </body>

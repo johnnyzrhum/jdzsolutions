@@ -71,7 +71,7 @@ button, input, textarea { font: inherit; }
   border-radius: 8px; text-decoration: none; text-transform: uppercase; letter-spacing: .08em;
   font-weight: 750; font-size: .78rem; border: 1px solid transparent; cursor: pointer;
 }
-.button-primary { background: linear-gradient(135deg, #0877ff, #15baff); color: white; box-shadow: 0 0 28px rgba(18, 151, 255, .4); }
+.button-primary { background: linear-gradient(135deg, #0062dc, #0072c6); color: white; box-shadow: 0 0 28px rgba(18, 151, 255, .4); }
 .button-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(18, 151, 255, .58); }
 .button-secondary { border-color: rgba(49, 176, 255, .65); background: rgba(3, 12, 24, .62); }
 .hero-proof { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 34px; color: #92a7b9; font-size: .72rem; text-transform: uppercase; letter-spacing: .12em; }
@@ -184,7 +184,7 @@ button, input, textarea { font: inherit; }
 .proof-main .proof-label:not(:first-child) { margin-top: 26px; }
 .proof-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .proof-cards img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .08); }
-.proof-phone { max-width: 270px; margin: 0 auto; padding: 8px; border-radius: 34px; border: 1px solid rgba(52, 215, 255, .45); background: #050b16; box-shadow: 0 0 44px rgba(18, 133, 255, .25), var(--shadow); }
+.proof-phone { position: relative; max-width: 270px; margin: 0 auto; padding: 8px; border-radius: 34px; border: 1px solid rgba(52, 215, 255, .45); background: #050b16; box-shadow: 0 0 44px rgba(18, 133, 255, .25), var(--shadow); }
 .proof-phone img, .proof-phone video { display: block; width: 100%; height: auto; border-radius: 26px; }
 .contact-lines { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 40px; }
 .contact-lines li { display: flex; align-items: center; gap: 14px; }
@@ -373,3 +373,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .hello-actions { margin-top: 28px; }
 .hello-credit { color: var(--cyan); font-size: .9rem; font-weight: 600; }
 .contact-form[hidden] { display: none; }
+.phone-toggle { position: absolute; top: 18px; right: 18px; z-index: 2; padding: 6px 14px; border: 1px solid rgba(52, 215, 255, .5); border-radius: 999px; background: rgba(2, 7, 17, .78); color: #f7fbff; font: inherit; font-size: .74rem; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
+.phone-toggle:hover, .phone-toggle:focus-visible { border-color: var(--cyan); }
