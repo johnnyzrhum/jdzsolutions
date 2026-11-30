@@ -412,3 +412,13 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .globe-pop em.is-next { color: #9fb3c8; }
 .globe-pop em.is-home { color: #ffc766; }
 .globe-wrap > svg.gs-lite { filter: none; }
+/* Phones: "Broader technology capabilities" as a compact list (icon, name, arrow); descriptions live on each page. */
+@media (max-width: 640px) {
+  #other-solutions .service-grid { gap: 8px; }
+  #other-solutions .service-grid a.glass-card { min-height: 0; display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; }
+  #other-solutions .glass-card .icon-box { width: 40px; height: 40px; margin: 0; font-size: .8rem; }
+  #other-solutions .glass-card h3 { margin: 0; font-size: 1rem; }
+  #other-solutions .glass-card p { display: none; }
+  #other-solutions .glass-card .card-cta { margin: 0; font-size: 0; }
+  #other-solutions .glass-card .card-cta::after { content: "\2192"; font-size: 1.1rem; color: var(--cyan); }
+}

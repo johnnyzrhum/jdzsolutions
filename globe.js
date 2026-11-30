@@ -371,7 +371,7 @@
     try { svg.setPointerCapture(id); } catch (err) {} svg.style.cursor = 'grabbing';
   });
   svg.addEventListener('pointermove', function (e) {
-    if (!dragging || e.pointerId !== id) return;
+    if (!dragging || e.pointerId !== id || pinch) return;
     var scale = 180 / svg.getBoundingClientRect().width / zoom;   // a full drag across turns it about half way
     var d = -(e.clientX - lastX) * scale;
     lon += d; vel = d; lastX = e.clientX; lastT = e.timeStamp;
@@ -381,7 +381,7 @@
     if (!moveFrame) moveFrame = requestAnimationFrame(function () { moveFrame = null; draw(lon); });
   });
   function end(e) {
-    if (!dragging || e.pointerId !== id) return;
+    if (!dragging || e.pointerId !== id || pinch) return;
     dragging = false; svg.style.cursor = 'grab';
     // A tap (barely moved) on a dot opens its note; anything else was a drag.
     if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
@@ -398,6 +398,42 @@
     if (!reduce && e.timeStamp - lastT < 80 && Math.abs(vel) > 0.05) raf = requestAnimationFrame(glide);
     else scheduleHome();
   }
+  // Pinch to zoom (two fingers), and trackpad pinch on a Mac (wheel + ctrlKey).
+  var ZMAX = LITE ? 12 : 6, touches = {}, pinch = null, pinchFrame = null;
+  function count() { return Object.keys(touches).length; }
+  function spread() { var p = Object.keys(touches).map(function (k) { return touches[k]; }); return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1; }
+  function setZoom(z) {
+    zoom = Math.max(1, Math.min(ZMAX, z));
+    if (!pinchFrame) pinchFrame = requestAnimationFrame(function () { pinchFrame = null; draw(lon); });
+  }
+  function pinchDone() {
+    if (zoom < 1.05) { zoom = 1; setTilt(tilt); draw(lon); scheduleHome(); }
+  }
+  svg.addEventListener('pointerdown', function (e) {
+    touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (count() === 2) {
+      dragging = false; clearTimeout(homeTimer); closePop(); lastTap = 0;
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+      pinch = { d: spread(), z: zoom };
+    }
+  });
+  svg.addEventListener('pointermove', function (e) {
+    if (!touches[e.pointerId]) return;
+    touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (pinch && count() >= 2) setZoom(pinch.z * spread() / pinch.d);
+  });
+  function lift(e) {
+    delete touches[e.pointerId];
+    if (pinch && count() < 2) { pinch = null; pinchDone(); }
+  }
+  svg.addEventListener('pointerup', lift);
+  svg.addEventListener('pointercancel', lift);
+  svg.addEventListener('wheel', function (e) {
+    if (!e.ctrlKey) return;   // plain scrolling still scrolls the page
+    e.preventDefault(); clearTimeout(homeTimer); closePop();
+    setZoom(zoom * Math.exp(-e.deltaY * 0.01));
+    clearTimeout(svg.__wheelEnd); svg.__wheelEnd = setTimeout(pinchDone, 200);
+  }, { passive: false });
   svg.addEventListener('pointerup', end);
   svg.addEventListener('pointercancel', end);
 })();
