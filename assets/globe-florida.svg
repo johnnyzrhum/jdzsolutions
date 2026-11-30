@@ -40,12 +40,12 @@
   </g>
 
   <g fill="none" stroke-linecap="round" filter="url(#glow)">
-    <path d="M264 239 Q352.0 127.0 440 155" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
-    <path d="M266 245 Q393.0 165.0 520 265" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
-    <path d="M264 253 Q407.0 266.5 550 400" stroke="#bff3ff" stroke-width="1.5" stroke-dasharray="2 8" opacity=".6"/>
+    <path d="M250 255 Q345.0 135.0 440 155" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M252 261 Q386.0 173.0 520 265" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M250 269 Q400.0 274.5 550 400" stroke="#bff3ff" stroke-width="1.5" stroke-dasharray="2 8" opacity=".6"/>
   </g>
   <g filter="url(#glow)">
-    <path d="M235.3 225.0 L250.9 225.0 L251.5 227.0 L261.8 227.7 L267.8 228.1 L269.0 226.7 L272.3 227.0 L272.6 230.4 L273.5 233.8 L275.0 237.2 L276.5 240.0 L277.7 242.7 L277.4 244.7 L278.6 248.1 L279.8 250.9 L280.7 254.3 L280.7 257.7 L280.1 260.4 L278.9 263.1 L277.4 264.8 L275.3 265.0 L274.1 263.8 L272.9 260.7 L270.5 259.0 L269.3 256.0 L268.1 253.9 L266.3 250.9 L264.8 248.5 L264.5 245.7 L264.2 243.0 L264.8 240.3 L263.9 238.3 L262.1 236.9 L260.3 234.5 L258.5 232.5 L256.3 231.5 L254.5 232.1 L252.4 233.5 L250.3 234.2 L248.8 233.8 L248.5 232.1 L246.7 230.8 L243.1 229.2 L239.5 229.1 L236.8 229.6 L235.9 229.8 L236.2 228.4 L235.3 226.7Z" fill="#e8fbff" fill-opacity=".35" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M221.3 241.0 L236.9 241.0 L237.5 243.0 L247.8 243.7 L253.8 244.1 L255.0 242.7 L258.3 243.0 L258.6 246.4 L259.5 249.8 L261.0 253.2 L262.5 256.0 L263.7 258.7 L263.4 260.7 L264.6 264.1 L265.8 266.9 L266.7 270.3 L266.7 273.7 L266.1 276.4 L264.9 279.1 L263.4 280.8 L261.3 281.0 L260.1 279.8 L258.9 276.7 L256.5 275.0 L255.3 272.0 L254.1 269.9 L252.3 266.9 L250.8 264.5 L250.5 261.7 L250.2 259.0 L250.8 256.3 L249.9 254.3 L248.1 252.9 L246.3 250.5 L244.5 248.5 L242.3 247.5 L240.5 248.1 L238.4 249.5 L236.3 250.2 L234.8 249.8 L234.5 248.1 L232.7 246.8 L229.1 245.2 L225.5 245.1 L222.8 245.6 L221.9 245.8 L222.2 244.4 L221.3 242.7Z" fill="#e8fbff" fill-opacity=".35" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="440" cy="155" r="6" fill="#ffffff"/><circle cx="520" cy="265" r="6" fill="#ffffff"/>
     <circle cx="550" cy="400" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>
   </g>
