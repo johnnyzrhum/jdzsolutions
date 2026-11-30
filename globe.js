@@ -79,7 +79,7 @@
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
   // Current markets: major U.S. cities (the NFL markets, plus Austin), the UK and India (flowing dashed lines, solid dots).
-  // Expanding markets: Canada and Australia (fainter dotted lines, hollow dots). The pop-up says which.
+  // Expanding markets: Australia, and Canada when SHOW_CANADA is on (fainter dotted lines, hollow dots).
   // Home is Florida; Miami, Tampa and Jacksonville sit inside it, so they get dots but no line.
   var CITIES = [
     { n: 'Phoenix', c: [-112.07, 33.45], g: 'us' },
@@ -158,6 +158,10 @@
     { n: 'Hobart', c: [147.33, -42.88], g: 'au' },
     { n: 'Darwin', c: [130.84, -12.46], g: 'au' }
   ];
+  // Canada is off the site for now (John, 30 Nov). To bring it back, set SHOW_CANADA to true
+  // and restore the Canada row in index.html; the cities stay listed above.
+  var SHOW_CANADA = false;
+  if (!SHOW_CANADA) CITIES = CITIES.filter(function (c) { return c.g !== 'ca'; });
   var NOTES = {
     us: 'Supported by JDZ Solutions, along with other major U.S. cities not listed here.',
     uk: 'Supported by JDZ Solutions, with clients and partners across the United Kingdom.',
