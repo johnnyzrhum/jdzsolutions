@@ -383,3 +383,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .contact-form[hidden] { display: none; }
 .phone-toggle { position: absolute; top: 18px; right: 18px; z-index: 2; padding: 6px 14px; border: 1px solid rgba(52, 215, 255, .5); border-radius: 999px; background: rgba(2, 7, 17, .78); color: #f7fbff; font: inherit; font-size: .74rem; font-weight: 600; letter-spacing: .04em; cursor: pointer; }
 .phone-toggle:hover, .phone-toggle:focus-visible { border-color: var(--cyan); }
+
+/* Sample video language picker (Agencies) */
+.proof-video-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.proof-video-head .proof-label { margin: 0; }
+.lang-pick { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.lang-select { appearance: none; -webkit-appearance: none; cursor: pointer; padding: 7px 34px 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(21, 140, 255, .06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2334d7ff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--white); font: inherit; font-size: .8rem; font-weight: 700; letter-spacing: .02em; text-transform: none; }
+.lang-select:hover { border-color: rgba(52, 215, 255, .6); }
+.lang-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.lang-select option { background: #020711; color: #f7fbff; }
