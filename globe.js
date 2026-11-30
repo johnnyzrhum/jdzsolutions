@@ -78,9 +78,10 @@
   img.replaceWith(svg);
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
-  // Current markets: major U.S. cities (the NFL markets, plus Austin), the UK and India (flowing dashed lines, solid dots).
+  // Current markets: U.S. cities (NFL, NBA, MLB and NHL markets, Austin, and college towns), the UK and India
+  // (flowing dashed lines, solid dots).
   // Expanding markets: Australia, and Canada when SHOW_CANADA is on (fainter dotted lines, hollow dots).
-  // Home is Florida; Miami, Tampa and Jacksonville sit inside it, so they get dots but no line.
+  // Home is Florida; Florida cities sit inside it, so they get dots but no line.
   var CITIES = [
     { n: 'Phoenix', c: [-112.07, 33.45], g: 'us' },
     { n: 'Atlanta', c: [-84.39, 33.75], g: 'us' },
@@ -113,6 +114,37 @@
     { n: 'Tampa', c: [-82.46, 27.95], g: 'us', noLine: true },
     { n: 'Washington, D.C.', c: [-77.04, 38.91], g: 'us' },
     { n: 'Austin', c: [-97.74, 30.27], g: 'us' },
+    // Other pro-sports markets (NBA, MLB, NHL) not covered above.
+    { n: 'San Antonio', c: [-98.49, 29.42], g: 'us' },
+    { n: 'Portland', c: [-122.68, 45.52], g: 'us' },
+    { n: 'Sacramento', c: [-121.49, 38.58], g: 'us' },
+    { n: 'Salt Lake City', c: [-111.89, 40.76], g: 'us' },
+    { n: 'San Diego', c: [-117.16, 32.72], g: 'us' },
+    { n: 'Oklahoma City', c: [-97.52, 35.47], g: 'us' },
+    { n: 'Memphis', c: [-90.05, 35.15], g: 'us' },
+    { n: 'Milwaukee', c: [-87.91, 43.04], g: 'us' },
+    { n: 'St. Louis', c: [-90.2, 38.63], g: 'us' },
+    { n: 'Columbus', c: [-82.99, 39.96], g: 'us' },
+    { n: 'Raleigh', c: [-78.64, 35.78], g: 'us' },
+    { n: 'Orlando', c: [-81.38, 28.54], g: 'us', noLine: true },
+    // College towns: dots only, so the lines don't bunch up.
+    { n: 'Tuscaloosa', c: [-87.57, 33.21], g: 'us', noLine: true },
+    { n: 'Auburn', c: [-85.48, 32.61], g: 'us', noLine: true },
+    { n: 'Athens', c: [-83.38, 33.96], g: 'us', noLine: true },
+    { n: 'Baton Rouge', c: [-91.15, 30.45], g: 'us', noLine: true },
+    { n: 'Knoxville', c: [-83.92, 35.96], g: 'us', noLine: true },
+    { n: 'Clemson', c: [-82.84, 34.68], g: 'us', noLine: true },
+    { n: 'College Station', c: [-96.33, 30.63], g: 'us', noLine: true },
+    { n: 'Norman', c: [-97.44, 35.22], g: 'us', noLine: true },
+    { n: 'Lincoln', c: [-96.7, 40.81], g: 'us', noLine: true },
+    { n: 'Ann Arbor', c: [-83.74, 42.28], g: 'us', noLine: true },
+    { n: 'State College', c: [-77.86, 40.79], g: 'us', noLine: true },
+    { n: 'South Bend', c: [-86.25, 41.68], g: 'us', noLine: true },
+    { n: 'Madison', c: [-89.4, 43.07], g: 'us', noLine: true },
+    { n: 'Eugene', c: [-123.09, 44.05], g: 'us', noLine: true },
+    { n: 'Boise', c: [-116.2, 43.62], g: 'us', noLine: true },
+    { n: 'Gainesville', c: [-82.32, 29.65], g: 'us', noLine: true },
+    { n: 'Tallahassee', c: [-84.28, 30.44], g: 'us', noLine: true },
     { n: 'London', c: [-0.13, 51.51], g: 'uk' },
     { n: 'Manchester', c: [-2.24, 53.48], g: 'uk' },
     { n: 'Birmingham', c: [-1.9, 52.49], g: 'uk' },
@@ -163,7 +195,7 @@
   var SHOW_CANADA = false;
   if (!SHOW_CANADA) CITIES = CITIES.filter(function (c) { return c.g !== 'ca'; });
   var NOTES = {
-    us: 'Supported by JDZ Solutions, along with other major U.S. cities not listed here.',
+    us: 'Supported by JDZ Solutions, along with communities across the U.S., large and small.',
     uk: 'Supported by JDZ Solutions, with clients and partners across the United Kingdom.',
     in: 'Supported by JDZ Solutions, with clients and partners across India.',
     au: 'Expanding. JDZ Solutions is bringing its work to Australia.',
