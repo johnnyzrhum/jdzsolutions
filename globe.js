@@ -78,7 +78,8 @@
   img.replaceWith(svg);
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
-  // Places we serve: major U.S. cities (the NFL markets, plus Austin), London, India; Canada and Australia are expanding.
+  // Current markets: major U.S. cities (the NFL markets, plus Austin), the UK and India (flowing dashed lines, solid dots).
+  // Expanding markets: Canada and Australia (fainter dotted lines, hollow dots). The pop-up says which.
   // Home is Florida; Miami, Tampa and Jacksonville sit inside it, so they get dots but no line.
   var CITIES = [
     { n: 'Phoenix', c: [-112.07, 33.45], g: 'us' },
@@ -113,13 +114,49 @@
     { n: 'Washington, D.C.', c: [-77.04, 38.91], g: 'us' },
     { n: 'Austin', c: [-97.74, 30.27], g: 'us' },
     { n: 'London', c: [-0.13, 51.51], g: 'uk' },
+    { n: 'Manchester', c: [-2.24, 53.48], g: 'uk' },
+    { n: 'Birmingham', c: [-1.9, 52.49], g: 'uk' },
+    { n: 'Leeds', c: [-1.55, 53.8], g: 'uk' },
+    { n: 'Liverpool', c: [-2.98, 53.41], g: 'uk' },
+    { n: 'Bristol', c: [-2.59, 51.45], g: 'uk' },
+    { n: 'Newcastle', c: [-1.61, 54.98], g: 'uk' },
+    { n: 'Glasgow', c: [-4.25, 55.86], g: 'uk' },
+    { n: 'Edinburgh', c: [-3.19, 55.95], g: 'uk' },
+    { n: 'Cardiff', c: [-3.18, 51.48], g: 'uk' },
+    { n: 'Belfast', c: [-5.93, 54.6], g: 'uk' },
     { n: 'Mumbai', c: [72.88, 19.08], g: 'in' },
+    { n: 'Delhi', c: [77.21, 28.61], g: 'in' },
     { n: 'Bengaluru', c: [77.59, 12.97], g: 'in' },
+    { n: 'Hyderabad', c: [78.49, 17.39], g: 'in' },
+    { n: 'Chennai', c: [80.27, 13.08], g: 'in' },
+    { n: 'Kolkata', c: [88.36, 22.57], g: 'in' },
+    { n: 'Pune', c: [73.86, 18.52], g: 'in' },
+    { n: 'Ahmedabad', c: [72.57, 23.02], g: 'in' },
+    { n: 'Jaipur', c: [75.79, 26.91], g: 'in' },
+    { n: 'Kochi', c: [76.27, 9.93], g: 'in' },
+    { n: 'Chandigarh', c: [76.78, 30.73], g: 'in' },
     { n: 'Toronto', c: [-79.38, 43.65], g: 'ca' },
-    { n: 'Montreal', c: [-73.57, 45.50], g: 'ca' },
+    { n: 'Montreal', c: [-73.57, 45.5], g: 'ca' },
     { n: 'Vancouver', c: [-123.12, 49.28], g: 'ca' },
+    { n: 'Calgary', c: [-114.07, 51.05], g: 'ca' },
+    { n: 'Edmonton', c: [-113.49, 53.55], g: 'ca' },
+    { n: 'Ottawa', c: [-75.7, 45.42], g: 'ca' },
+    { n: 'Winnipeg', c: [-97.14, 49.9], g: 'ca' },
+    { n: 'Quebec City', c: [-71.21, 46.81], g: 'ca' },
+    { n: 'Halifax', c: [-63.58, 44.65], g: 'ca' },
+    { n: 'Victoria', c: [-123.37, 48.43], g: 'ca' },
+    { n: 'Saskatoon', c: [-106.67, 52.13], g: 'ca' },
+    { n: 'Regina', c: [-104.62, 50.45], g: 'ca' },
+    { n: 'St. John\'s', c: [-52.71, 47.56], g: 'ca' },
     { n: 'Sydney', c: [151.21, -33.87], g: 'au' },
-    { n: 'Melbourne', c: [144.96, -37.81], g: 'au' }
+    { n: 'Melbourne', c: [144.96, -37.81], g: 'au' },
+    { n: 'Brisbane', c: [153.03, -27.47], g: 'au' },
+    { n: 'Perth', c: [115.86, -31.95], g: 'au' },
+    { n: 'Adelaide', c: [138.6, -34.93], g: 'au' },
+    { n: 'Canberra', c: [149.13, -35.28], g: 'au' },
+    { n: 'Gold Coast', c: [153.43, -28.02], g: 'au' },
+    { n: 'Hobart', c: [147.33, -42.88], g: 'au' },
+    { n: 'Darwin', c: [130.84, -12.46], g: 'au' }
   ];
   var NOTES = {
     us: 'Supported by JDZ Solutions, along with other major U.S. cities not listed here.',
@@ -132,9 +169,9 @@
   CITIES.forEach(function (city) {
     var future = city.g === 'au' || city.g === 'ca';
     var us = city.g === 'us';
-    if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1.3 : us ? .9 : 1.6, 'stroke-dasharray': future ? '2 8' : us ? '3 6' : '5 7', opacity: future ? .55 : us ? .45 : .85, 'class': future ? '' : 'gs-flow' }, gArcs);
-    city.dot = el('circle', future ? { r: 4.5, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.8 } : { r: us ? 2.6 : 4.5, fill: '#ffffff' }, gDots);
-    city.hit = el('circle', { r: us ? 8 : 13, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
+    if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1 : us ? .9 : 1.2, 'stroke-dasharray': future ? '1.5 7' : us ? '3 6' : '5 7', opacity: future ? .5 : us ? .45 : .65, 'class': future ? '' : 'gs-flow' }, gArcs);
+    city.dot = el('circle', future ? { r: 3, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.3 } : { r: 2.8, fill: '#ffffff' }, gDots);
+    city.hit = el('circle', { r: 8, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
     city.hit.__city = city;
   });
   var homeHit = el('circle', { r: 16, fill: 'transparent', 'class': 'gs-hit' }, svg);
@@ -142,7 +179,7 @@
   var wrap = svg.parentNode;
   var pop = document.createElement('div');
   pop.className = 'globe-pop'; pop.hidden = true;
-  pop.innerHTML = '<strong></strong><span></span>';
+  pop.innerHTML = '<em></em><strong></strong><span></span>';
   var openCity = null;
   function placePop() {
     if (!openCity) return;
@@ -154,6 +191,8 @@
   }
   function openPop(city) {
     openCity = city;
+    pop.querySelector('em').textContent = city === HOME ? 'Home base' : (city.g === 'au' || city.g === 'ca') ? 'Expanding market' : 'Current market';
+    pop.querySelector('em').className = (city.g === 'au' || city.g === 'ca') ? 'is-next' : '';
     pop.querySelector('strong').textContent = city.n;
     pop.querySelector('span').textContent = city.note || NOTES[city.g];
     pop.hidden = false; placePop();
