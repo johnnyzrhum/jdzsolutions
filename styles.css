@@ -86,8 +86,12 @@ button, input, textarea { font: inherit; }
 .logo-halo { position: absolute; width: 85%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(0, 128, 255, .18), transparent 67%); filter: blur(4px); }
 .platform-rings { position: absolute; bottom: 2%; width: 75%; height: 20%; border-radius: 50%; border: 1px solid rgba(33, 170, 255, .55); box-shadow: 0 0 36px rgba(19, 143, 255, .4), inset 0 0 30px rgba(19, 143, 255, .22); transform: perspective(500px) rotateX(70deg); }
 .hero-circuit { position: absolute; width: 44vw; height: 360px; opacity: .32; background-image: url("assets/circuit-bg.svg"); background-size: contain; background-repeat: no-repeat; }
-.hero-circuit-left { left: -15vw; top: 28%; }
-.hero-circuit-right { right: -15vw; top: 22%; transform: scaleX(-1); }
+/* The circuits are held inside the hero (position: relative + its overflow: hidden) so the right one can't
+   widen the page and cause a sideways nudge on phones. Tops keep their old place: they used to be measured
+   from the top of the page; the hero starts below the 79px header. */
+.hero { position: relative; }
+.hero-circuit-left { left: -15vw; top: calc(28vh - 79px); }
+.hero-circuit-right { right: -15vw; top: calc(22vh - 79px); transform: scaleX(-1); }
 
 .section-heading { max-width: 760px; margin-bottom: 42px; }
 .section-heading h1, .section-heading h2 { font-size: clamp(2rem, 4vw, 3.9rem); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.035em; }
