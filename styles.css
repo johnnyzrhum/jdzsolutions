@@ -395,3 +395,5 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .lang-select:hover { border-color: rgba(52, 215, 255, .6); }
 .lang-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .lang-select option { background: #020711; color: #f7fbff; }
+.proof-cards { align-items: start; }
+.card-lang-note { margin: 6px 0 0; color: var(--muted); font-size: .78rem; text-align: center; }
