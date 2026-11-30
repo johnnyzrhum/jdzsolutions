@@ -46,7 +46,7 @@ button, input, textarea { font: inherit; }
 }
 .nav-wrap { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 14px; }
-.brand img { display: block; width: auto; object-fit: contain; filter: drop-shadow(0 0 6px rgba(31, 139, 255, .45)); }
+.brand img { display: block; width: auto; object-fit: contain; filter: drop-shadow(0 0 6px rgba(125, 182, 229, .35)); }
 .brand .brand-mark { height: 46px; }
 .brand .brand-word { height: 18px; }
 .site-nav { display: flex; align-items: center; gap: 28px; }
