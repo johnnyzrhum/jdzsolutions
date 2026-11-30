@@ -77,7 +77,7 @@
     '<g class="gs-rings" transform="translate(400 288)" stroke-width="2" opacity=".75"><ellipse rx="345" ry="100" transform="rotate(12)"/><ellipse rx="345" ry="100" transform="rotate(-15)"/><ellipse rx="295" ry="60" transform="rotate(28)"/></g></g>' +
     '<g filter="url(#gs-soft)"><path class="gs-land" fill="#0b63c7" fill-opacity=".22"/><path class="gs-coast" fill="none" stroke="#34d7ff" stroke-width="1.4" stroke-linejoin="round"/></g>' +
     '<g fill="none" stroke-linecap="round" filter="url(#gs-glow)" class="gs-arcs"></g><g filter="url(#gs-glow)" class="gs-dots"></g>' +
-    '<g filter="url(#gs-aglow)"><circle class="gs-pulse" r="12" fill="none" stroke="#ffb547" stroke-width="1.5"/><path class="gs-fl" fill="#ffb547" fill-opacity=".45" stroke="#ffc766" stroke-width="1.6" stroke-linejoin="round"/></g>' +
+    '<g filter="url(#gs-aglow)" pointer-events="none"><circle class="gs-pulse" r="12" fill="none" stroke="#ffb547" stroke-width="1.5"/><path class="gs-fl" fill="#ffb547" fill-opacity=".45" stroke="#ffc766" stroke-width="1.6" stroke-linejoin="round"/></g>' +
     '<g class="gs-base" transform="translate(400 568)" fill="none" stroke="#1598ff" opacity=".85" filter="url(#gs-glow)"><ellipse rx="235" ry="42" stroke-width="3"/><ellipse rx="180" ry="28" stroke-width="2"/><ellipse rx="110" ry="16" stroke-width="2"/></g>';
   if (LITE) {
     Array.prototype.forEach.call(svg.querySelectorAll('[filter]'), function (g) { g.removeAttribute('filter'); });
@@ -218,7 +218,10 @@
     city.hit = el('circle', { r: LITE ? 18 : 8, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
     city.hit.__city = city;
   });
-  var homeHit = el('circle', { r: LITE ? 26 : 16, fill: 'transparent', 'class': 'gs-hit' }, svg);
+  // Florida's own tap area sits underneath the city dots, so Tampa, Miami, Jacksonville and the
+  // other Florida cities can be tapped; tapping the rest of Florida opens "Home base".
+  var homeHit = el('circle', { r: LITE ? 26 : 16, fill: 'transparent', 'class': 'gs-hit' });
+  gDots.parentNode.insertBefore(homeHit, gDots);
   homeHit.__city = HOME;
   var wrap = svg.parentNode;
   var pop = document.createElement('div');
@@ -242,6 +245,23 @@
     pop.hidden = false; placePop();
   }
   function closePop() { openCity = null; pop.hidden = true; }
+  // The dot nearest the tap wins (dots overlap when zoomed out, e.g. inside Florida).
+  // Florida (the pulse centre) wins when the tap is closer to it than to any city dot.
+  function nearestCity(clientX, clientY) {
+    var b = svg.getBoundingClientRect(), k = 800 / b.width;
+    var x = (clientX - b.left) * k, y = (clientY - b.top) * k;
+    var best = null, bestD = (LITE ? 18 : 8) + 2;
+    CITIES.forEach(function (c) {
+      if (!c.xy || c.xy[2] <= 0) return;
+      var d = Math.hypot(c.xy[0] - x, c.xy[1] - y);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    if (HOME.xy && HOME.xy[2] > 0) {
+      var hd = Math.hypot(HOME.xy[0] - x, HOME.xy[1] - y);
+      if (hd < (LITE ? 26 : 16) && (!best || hd < bestD)) best = HOME;   // the pulse centre itself means Florida
+    }
+    return best;
+  }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
   document.addEventListener('pointerdown', function (e) { if (!svg.contains(e.target) && !pop.contains(e.target)) closePop(); });
   function draw(lonDeg) {
@@ -368,7 +388,8 @@
         lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return;
       }
       lastTap = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
-      if (downTarget && downTarget.__city) openPop(downTarget.__city); else closePop();
+      var hitCity = nearestCity(e.clientX, e.clientY);
+      if (hitCity) openPop(hitCity); else closePop();
       return;
     }
     closePop();
