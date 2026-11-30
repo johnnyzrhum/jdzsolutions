@@ -398,3 +398,4 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .lang-select option { background: #020711; color: #f7fbff; }
 .proof-cards { align-items: start; }
 .card-lang-note { margin: 6px 0 0; color: var(--muted); font-size: .78rem; text-align: center; }
+.globe-hint { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
