@@ -136,6 +136,7 @@ button, input, textarea { font: inherit; }
 .market-list div { display: grid; grid-template-columns: 14px 1fr; column-gap: 10px; align-items: center; }
 .market-list small { grid-column: 2; color: #7f92a4; }
 .market-dot { width: 9px; height: 9px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 14px var(--cyan); }
+.market-dot.is-next { background: transparent; border: 1.5px solid var(--cyan); box-shadow: none; box-sizing: border-box; }
 .worldwide-note { border-left: 2px solid var(--blue); padding-left: 18px; display: grid; gap: 4px; }
 .worldwide-note span { color: var(--muted); }
 .globe-wrap img { width: 100%; filter: drop-shadow(0 0 30px rgba(15, 128, 255, .35)); animation: float 7s ease-in-out infinite; }
