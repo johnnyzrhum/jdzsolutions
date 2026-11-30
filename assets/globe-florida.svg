@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620">
+  <style>.flow{animation:flow 1.6s linear infinite}@keyframes flow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}@media (prefers-reduced-motion: reduce){.flow{animation:none}}</style>
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#0b68ff" stop-opacity=".34"/>
+      <stop offset=".65" stop-color="#053373" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#020711" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="620" fill="url(#g)"/>
+  <g transform="translate(400 305)" fill="none" stroke="#1598ff" filter="url(#glow)">
+    <circle r="210" stroke-width="3"/>
+    <ellipse rx="210" ry="75" stroke-width="2" opacity=".75"/>
+    <ellipse rx="210" ry="140" stroke-width="2" opacity=".5"/>
+    <ellipse rx="75" ry="210" stroke-width="2" opacity=".75"/>
+    <ellipse rx="140" ry="210" stroke-width="2" opacity=".5"/>
+    <path d="M-210 0h420M-190-92h380M-190 92h380" opacity=".6"/>
+    <path d="M-35-180l-48 15-28 42-44 22-16 48 26 24 18 53 60 17 13 57 49 15 41-24 7-52 58-29 21-51-33-34-15-55-49-24-40 14z"
+          fill="#0b63c7" fill-opacity=".2" stroke="#34d7ff" stroke-width="2"/>
+    <path d="M75-146l50 9 32 31 27 17 10 45-22 33 4 43-36 45-55 18-29 41-39-18-12-52 22-35-13-38 24-28 4-55z"
+          fill="#0b63c7" fill-opacity=".16" stroke="#34d7ff" stroke-width="2"/>
+    <g stroke-width="2" opacity=".85">
+      <ellipse rx="300" ry="90" transform="rotate(12)"/>
+      <ellipse rx="300" ry="90" transform="rotate(-15)"/>
+      <ellipse rx="250" ry="52" transform="rotate(28)"/>
+    </g>
+    <g fill="#34d7ff" stroke="none">
+      <circle cx="-70" cy="105" r="6"/><circle cx="90" cy="-92" r="7"/>
+      <circle cx="152" cy="46" r="6"/><circle cx="16" cy="-170" r="5"/><circle cx="-190" cy="42" r="5"/>
+    </g>
+  </g>
+  <g transform="translate(400 535)" fill="none" stroke="#1598ff" opacity=".85">
+    <ellipse rx="235" ry="42" stroke-width="3"/>
+    <ellipse rx="180" ry="28" stroke-width="2"/>
+    <ellipse rx="110" ry="16" stroke-width="2"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round" filter="url(#glow)">
+    <path d="M264 239 Q352.0 127.0 440 155" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M266 245 Q393.0 165.0 520 265" stroke="#bff3ff" stroke-width="2" stroke-dasharray="5 7" opacity=".9" class="flow"></path>
+    <path d="M264 253 Q407.0 266.5 550 400" stroke="#bff3ff" stroke-width="1.5" stroke-dasharray="2 8" opacity=".6"/>
+  </g>
+  <g filter="url(#glow)">
+    <path d="M235.3 225.0 L250.9 225.0 L251.5 227.0 L261.8 227.7 L267.8 228.1 L269.0 226.7 L272.3 227.0 L272.6 230.4 L273.5 233.8 L275.0 237.2 L276.5 240.0 L277.7 242.7 L277.4 244.7 L278.6 248.1 L279.8 250.9 L280.7 254.3 L280.7 257.7 L280.1 260.4 L278.9 263.1 L277.4 264.8 L275.3 265.0 L274.1 263.8 L272.9 260.7 L270.5 259.0 L269.3 256.0 L268.1 253.9 L266.3 250.9 L264.8 248.5 L264.5 245.7 L264.2 243.0 L264.8 240.3 L263.9 238.3 L262.1 236.9 L260.3 234.5 L258.5 232.5 L256.3 231.5 L254.5 232.1 L252.4 233.5 L250.3 234.2 L248.8 233.8 L248.5 232.1 L246.7 230.8 L243.1 229.2 L239.5 229.1 L236.8 229.6 L235.9 229.8 L236.2 228.4 L235.3 226.7Z" fill="#e8fbff" fill-opacity=".35" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="440" cy="155" r="6" fill="#ffffff"/><circle cx="520" cy="265" r="6" fill="#ffffff"/>
+    <circle cx="550" cy="400" r="6" fill="none" stroke="#ffffff" stroke-width="2"/>
+  </g>
+</svg>
