@@ -46,13 +46,14 @@
     return s;
   }
   function vec(lon, lat) { var l = lon * rad, p = lat * rad; return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)]; }
+  function LIFT(d) { return 0.03 + 0.15 * Math.min(1, d / 1.2); }   // short hops stay low
   function arc(a, b, L0) {
     var A = vec(a[0], a[1]), B = vec(b[0], b[1]);
     var d = Math.acos(Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2]))), sn = Math.sin(d) || 1, s = '', pen = false;
     for (var i = 0; i <= 60; i++) {
       var t = i / 60, k1 = Math.sin((1 - t) * d) / sn, k2 = Math.sin(t * d) / sn;
       var x = k1 * A[0] + k2 * B[0], y = k1 * A[1] + k2 * B[1], z = k1 * A[2] + k2 * B[2];
-      var lon = Math.atan2(y, x) / rad, lat = Math.asin(z) / rad, h = 1 + 0.18 * Math.sin(Math.PI * t);
+      var lon = Math.atan2(y, x) / rad, lat = Math.asin(z) / rad, h = 1 + LIFT(d) * Math.sin(Math.PI * t);
       var p = proj(lon, lat, L0, h), vis = p[2] > 0 || Math.hypot(p[0] - CX, p[1] - CY) > R;
       if (vis) { s += (pen ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1]); pen = true; } else pen = false;
     }
@@ -77,33 +78,107 @@
   img.replaceWith(svg);
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
-  var targets = [['wc', true], ['uk', true], ['in', true], ['au', false]];
-  var arcEls = targets.map(function (t) {
-    return el('path', { stroke: '#bff3ff', 'stroke-width': t[1] ? 2 : 1.5, 'stroke-dasharray': t[1] ? '5 7' : '2 8', opacity: t[1] ? .9 : .6, 'class': t[1] ? 'gs-flow' : '' }, gArcs);
+  // Places we serve: major U.S. cities (the NFL markets, plus Austin), London, India, and Australia (expanding).
+  // Home is Florida; Miami, Tampa and Jacksonville sit inside it, so they get dots but no line.
+  var CITIES = [
+    { n: 'Phoenix', c: [-112.07, 33.45], g: 'us' },
+    { n: 'Atlanta', c: [-84.39, 33.75], g: 'us' },
+    { n: 'Baltimore', c: [-76.61, 39.29], g: 'us' },
+    { n: 'Buffalo', c: [-78.88, 42.89], g: 'us' },
+    { n: 'Charlotte', c: [-80.84, 35.23], g: 'us' },
+    { n: 'Chicago', c: [-87.63, 41.88], g: 'us' },
+    { n: 'Cincinnati', c: [-84.51, 39.1], g: 'us' },
+    { n: 'Cleveland', c: [-81.69, 41.5], g: 'us' },
+    { n: 'Dallas', c: [-96.8, 32.78], g: 'us' },
+    { n: 'Denver', c: [-104.99, 39.74], g: 'us' },
+    { n: 'Detroit', c: [-83.05, 42.33], g: 'us' },
+    { n: 'Green Bay', c: [-88.02, 44.51], g: 'us' },
+    { n: 'Houston', c: [-95.37, 29.76], g: 'us' },
+    { n: 'Indianapolis', c: [-86.16, 39.77], g: 'us' },
+    { n: 'Jacksonville', c: [-81.66, 30.33], g: 'us', noLine: true },
+    { n: 'Kansas City', c: [-94.58, 39.1], g: 'us' },
+    { n: 'Las Vegas', c: [-115.14, 36.17], g: 'us' },
+    { n: 'Los Angeles', c: [-118.24, 34.05], g: 'us' },
+    { n: 'Miami', c: [-80.19, 25.76], g: 'us', noLine: true },
+    { n: 'Minneapolis', c: [-93.27, 44.98], g: 'us' },
+    { n: 'Nashville', c: [-86.78, 36.16], g: 'us' },
+    { n: 'Boston', c: [-71.06, 42.36], g: 'us' },
+    { n: 'New Orleans', c: [-90.07, 29.95], g: 'us' },
+    { n: 'New York', c: [-74.01, 40.71], g: 'us' },
+    { n: 'Philadelphia', c: [-75.17, 39.95], g: 'us' },
+    { n: 'Pittsburgh', c: [-79.99, 40.44], g: 'us' },
+    { n: 'San Francisco', c: [-122.42, 37.77], g: 'us' },
+    { n: 'Seattle', c: [-122.33, 47.61], g: 'us' },
+    { n: 'Tampa', c: [-82.46, 27.95], g: 'us', noLine: true },
+    { n: 'Washington, D.C.', c: [-77.04, 38.91], g: 'us' },
+    { n: 'Austin', c: [-97.74, 30.27], g: 'us' },
+    { n: 'London', c: [-0.13, 51.51], g: 'uk' },
+    { n: 'Mumbai', c: [72.88, 19.08], g: 'in' },
+    { n: 'Bengaluru', c: [77.59, 12.97], g: 'in' },
+    { n: 'Sydney', c: [151.21, -33.87], g: 'au' },
+    { n: 'Melbourne', c: [144.96, -37.81], g: 'au' }
+  ];
+  var NOTES = {
+    us: 'Supported by JDZ Solutions, along with other major U.S. cities not listed here.',
+    uk: 'Supported by JDZ Solutions, with clients and partners across the United Kingdom.',
+    in: 'Supported by JDZ Solutions, with clients and partners across India.',
+    au: 'Expanding. JDZ Solutions is bringing its work to Australia.'
+  };
+  var HOME = { n: 'Florida', note: 'Home base of JDZ Solutions.' };
+  CITIES.forEach(function (city) {
+    var future = city.g === 'au';
+    var us = city.g === 'us';
+    if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1.3 : us ? .9 : 1.6, 'stroke-dasharray': future ? '2 8' : us ? '3 6' : '5 7', opacity: future ? .55 : us ? .45 : .85, 'class': future ? '' : 'gs-flow' }, gArcs);
+    city.dot = el('circle', future ? { r: 4.5, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.8 } : { r: us ? 2.6 : 4.5, fill: '#ffffff' }, gDots);
+    city.hit = el('circle', { r: us ? 8 : 13, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
+    city.hit.__city = city;
   });
-  var dotEls = targets.map(function (t) {
-    return el('circle', t[1] ? { r: 5.5, fill: '#ffffff' } : { r: 5.5, fill: 'none', stroke: '#ffffff', 'stroke-width': 2 }, gDots);
-  });
+  var homeHit = el('circle', { r: 16, fill: 'transparent', 'class': 'gs-hit' }, svg);
+  homeHit.__city = HOME;
+  var wrap = svg.parentNode;
+  var pop = document.createElement('div');
+  pop.className = 'globe-pop'; pop.hidden = true;
+  pop.innerHTML = '<strong></strong><span></span>';
+  var openCity = null;
+  function placePop() {
+    if (!openCity) return;
+    var p = openCity.xy;
+    if (!p || p[2] <= 0) { closePop(); return; }
+    var box = svg.getBoundingClientRect(), wb = wrap.getBoundingClientRect(), k = box.width / 800;
+    pop.style.left = (box.left - wb.left + p[0] * k) + 'px';
+    pop.style.top = (box.top - wb.top + p[1] * k) + 'px';
+  }
+  function openPop(city) {
+    openCity = city;
+    pop.querySelector('strong').textContent = city.n;
+    pop.querySelector('span').textContent = city.note || NOTES[city.g];
+    pop.hidden = false; placePop();
+  }
+  function closePop() { openCity = null; pop.hidden = true; }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+  document.addEventListener('pointerdown', function (e) { if (!svg.contains(e.target) && !pop.contains(e.target)) closePop(); });
   function draw(lonDeg) {
     var L0 = lonDeg * rad;
     q('.gs-grat').setAttribute('d', grat(L0));
     q('.gs-land').setAttribute('d', landFill(L0));
     q('.gs-coast').setAttribute('d', coast(L0));
     var fl = D.places.fl;
-    targets.forEach(function (t, i) {
-      var p = D.places[t[0]], pr = proj(p[0], p[1], L0);
-      arcEls[i].setAttribute('d', arc(fl, p, L0));
-      dotEls[i].setAttribute('cx', f(pr[0])); dotEls[i].setAttribute('cy', f(pr[1]));
-      dotEls[i].style.display = pr[2] > 0 ? '' : 'none';
+    CITIES.forEach(function (city) {
+      var pr = proj(city.c[0], city.c[1], L0), show = pr[2] > 0 ? '' : 'none';
+      if (city.arc) city.arc.setAttribute('d', arc(fl, city.c, L0));
+      [city.dot, city.hit].forEach(function (e) { e.setAttribute('cx', f(pr[0])); e.setAttribute('cy', f(pr[1])); e.style.display = show; });
+      city.xy = pr;
     });
+    placePop();
     var fp = proj(fl[0], fl[1], L0), s = '';
     D.fl.forEach(function (pt, i) { var p = proj(pt[0], pt[1], L0); s += (i ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1]); });
     q('.gs-fl').setAttribute('d', s + 'Z');
     var pulse = q('.gs-pulse'); pulse.setAttribute('cx', f(fp[0])); pulse.setAttribute('cy', f(fp[1]));
+    homeHit.setAttribute('cx', f(fp[0])); homeHit.setAttribute('cy', f(fp[1])); HOME.xy = fp;
     pulse.style.display = q('.gs-fl').style.display = fp[2] > 0 ? '' : 'none';
   }
   // No motion on its own. Drag (mouse) or swipe sideways (touch) to spin it; it coasts to a stop.
-  var lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
+  var downX = 0, downY = 0, downTarget = null, lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
   function setTilt(t) { tilt = Math.max(REST_LAT - TILT, Math.min(REST_LAT + TILT, t)); LAT0 = tilt * Math.PI / 180; }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   svg.style.cursor = 'grab'; svg.style.touchAction = 'pan-y';
@@ -112,6 +187,7 @@
   hint.className = 'globe-hint';
   hint.textContent = 'Drag to explore';
   svg.insertAdjacentElement('afterend', hint);
+  wrap.appendChild(pop);
 
   // A few seconds after the visitor lets go, ease back so Florida is home again.
   var homeTimer = null;
@@ -138,6 +214,7 @@
     if (Math.abs(vel) > 0.02) raf = requestAnimationFrame(glide); else { raf = null; scheduleHome(); }
   }
   svg.addEventListener('pointerdown', function (e) {
+    downX = e.clientX; downY = e.clientY; downTarget = e.target;
     dragging = true; id = e.pointerId; lastX = e.clientX; lastY = e.clientY; lastT = e.timeStamp; vel = 0; mouse = e.pointerType === 'mouse';
     clearTimeout(homeTimer);
     if (raf) { cancelAnimationFrame(raf); raf = null; }
@@ -155,6 +232,12 @@
   function end(e) {
     if (!dragging || e.pointerId !== id) return;
     dragging = false; svg.style.cursor = 'grab';
+    // A tap (barely moved) on a dot opens its note; anything else was a drag.
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      if (downTarget && downTarget.__city) openPop(downTarget.__city); else closePop();
+      return;
+    }
+    closePop();
     if (!reduce && e.timeStamp - lastT < 80 && Math.abs(vel) > 0.05) raf = requestAnimationFrame(glide);
     else scheduleHome();
   }
