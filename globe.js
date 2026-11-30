@@ -3,7 +3,8 @@
 // Replaces the static fallback image in .globe-wrap. Data comes from globe-data.js.
 (function () {
   var D = window.GLOBE_DATA; if (!D) return;
-  // Phones: a lighter globe. No zoom, no glow filters, no moving dashes, fewer points per frame.
+  // Phones: a lighter globe. No glow filters, no moving dashes, fewer points per frame, bigger tap targets,
+  // and one extra zoom level so single cities are easy to tap.
   var LITE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 768;
   var STEP = LITE ? 2 : 1, ARC_N = LITE ? 24 : 60;
   var BASE_R = 250, ZOOM_IN = 2.6, zoom = 1, R = BASE_R, CX = 400, CY = 288, NS = 'http://www.w3.org/2000/svg';
@@ -214,10 +215,10 @@
     var us = city.g === 'us';
     if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1 : us ? .9 : 1.2, 'stroke-dasharray': future ? '1.5 7' : us ? '3 6' : '5 7', opacity: future ? .5 : us ? .45 : .65, 'class': future || LITE ? '' : 'gs-flow' }, gArcs);
     city.dot = el('circle', future ? { r: 3, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.3 } : { r: 2.8, fill: '#ffffff' }, gDots);
-    city.hit = el('circle', { r: 8, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
+    city.hit = el('circle', { r: LITE ? 18 : 8, fill: 'transparent', 'class': 'gs-hit' }, gDots);   // bigger than the dot, easier to tap
     city.hit.__city = city;
   });
-  var homeHit = el('circle', { r: 16, fill: 'transparent', 'class': 'gs-hit' }, svg);
+  var homeHit = el('circle', { r: LITE ? 26 : 16, fill: 'transparent', 'class': 'gs-hit' }, svg);
   homeHit.__city = HOME;
   var wrap = svg.parentNode;
   var pop = document.createElement('div');
@@ -279,7 +280,7 @@
   var hint = document.createElement('p');
   hint.className = 'globe-hint';
   var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-  hint.textContent = LITE ? 'Swipe to explore' : 'Drag to explore \u00b7 ' + (fine ? 'Double-click' : 'Double-tap') + ' to zoom';
+  hint.textContent = (LITE ? 'Swipe' : 'Drag') + ' to explore \u00b7 ' + (fine ? 'Double-click' : 'Double-tap') + ' to zoom';
   svg.insertAdjacentElement('afterend', hint);
   wrap.appendChild(pop);
 
@@ -307,7 +308,7 @@
     raf = requestAnimationFrame(step);
   }
   // Double-click steps in twice (good for small countries like the UK), then a third zooms back out.
-  var ZOOM_LEVELS = [1, ZOOM_IN, 6];
+  var ZOOM_LEVELS = LITE ? [1, ZOOM_IN, 6, 12] : [1, ZOOM_IN, 6];
   function toggleZoom(cx, cy) {
     clearTimeout(homeTimer);
     var next = ZOOM_LEVELS.filter(function (z) { return z > zoom + 0.01; })[0];
@@ -364,7 +365,7 @@
     if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
       // Two quick taps (or a double-click) zoom in on that spot, or back out.
       if (e.timeStamp - lastTap < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) {
-        if (!LITE) { lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return; }
+        lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return;
       }
       lastTap = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
       if (downTarget && downTarget.__city) openPop(downTarget.__city); else closePop();
