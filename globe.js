@@ -3,7 +3,7 @@
 // Replaces the static fallback image in .globe-wrap. Data comes from globe-data.js.
 (function () {
   var D = window.GLOBE_DATA; if (!D) return;
-  var R = 250, CX = 400, CY = 288, NS = 'http://www.w3.org/2000/svg';
+  var BASE_R = 250, ZOOM_IN = 2.6, zoom = 1, R = BASE_R, CX = 400, CY = 288, NS = 'http://www.w3.org/2000/svg';
   var REST_LON = D.places.fl[0] + 13, REST_LAT = 26, LAT0 = REST_LAT * Math.PI / 180, TILT = 25;
   var rad = Math.PI / 180;
   function proj(lon, lat, L0, h) {
@@ -69,16 +69,16 @@
     '<filter id="gs-soft"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
     '<filter id="gs-aglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
     '<rect width="800" height="620" fill="url(#gs-g)"/>' +
-    '<g fill="none" stroke="#1598ff" filter="url(#gs-glow)"><circle cx="400" cy="288" r="250" stroke-width="3"/><path class="gs-grat" stroke-width="1.2" opacity=".45"/>' +
-    '<g transform="translate(400 288)" stroke-width="2" opacity=".75"><ellipse rx="345" ry="100" transform="rotate(12)"/><ellipse rx="345" ry="100" transform="rotate(-15)"/><ellipse rx="295" ry="60" transform="rotate(28)"/></g></g>' +
+    '<g fill="none" stroke="#1598ff" filter="url(#gs-glow)"><circle class="gs-limb" cx="400" cy="288" r="250" stroke-width="3"/><path class="gs-grat" stroke-width="1.2" opacity=".45"/>' +
+    '<g class="gs-rings" transform="translate(400 288)" stroke-width="2" opacity=".75"><ellipse rx="345" ry="100" transform="rotate(12)"/><ellipse rx="345" ry="100" transform="rotate(-15)"/><ellipse rx="295" ry="60" transform="rotate(28)"/></g></g>' +
     '<g filter="url(#gs-soft)"><path class="gs-land" fill="#0b63c7" fill-opacity=".22"/><path class="gs-coast" fill="none" stroke="#34d7ff" stroke-width="1.4" stroke-linejoin="round"/></g>' +
     '<g fill="none" stroke-linecap="round" filter="url(#gs-glow)" class="gs-arcs"></g><g filter="url(#gs-glow)" class="gs-dots"></g>' +
     '<g filter="url(#gs-aglow)"><circle class="gs-pulse" r="12" fill="none" stroke="#ffb547" stroke-width="1.5"/><path class="gs-fl" fill="#ffb547" fill-opacity=".45" stroke="#ffc766" stroke-width="1.6" stroke-linejoin="round"/></g>' +
-    '<g transform="translate(400 568)" fill="none" stroke="#1598ff" opacity=".85" filter="url(#gs-glow)"><ellipse rx="235" ry="42" stroke-width="3"/><ellipse rx="180" ry="28" stroke-width="2"/><ellipse rx="110" ry="16" stroke-width="2"/></g>';
+    '<g class="gs-base" transform="translate(400 568)" fill="none" stroke="#1598ff" opacity=".85" filter="url(#gs-glow)"><ellipse rx="235" ry="42" stroke-width="3"/><ellipse rx="180" ry="28" stroke-width="2"/><ellipse rx="110" ry="16" stroke-width="2"/></g>';
   img.replaceWith(svg);
   var q = function (c) { return svg.querySelector(c); };
   var gArcs = q('.gs-arcs'), gDots = q('.gs-dots');
-  // Places we serve: major U.S. cities (the NFL markets, plus Austin), London, India, and Australia (expanding).
+  // Places we serve: major U.S. cities (the NFL markets, plus Austin), London, India; Canada and Australia are expanding.
   // Home is Florida; Miami, Tampa and Jacksonville sit inside it, so they get dots but no line.
   var CITIES = [
     { n: 'Phoenix', c: [-112.07, 33.45], g: 'us' },
@@ -115,6 +115,9 @@
     { n: 'London', c: [-0.13, 51.51], g: 'uk' },
     { n: 'Mumbai', c: [72.88, 19.08], g: 'in' },
     { n: 'Bengaluru', c: [77.59, 12.97], g: 'in' },
+    { n: 'Toronto', c: [-79.38, 43.65], g: 'ca' },
+    { n: 'Montreal', c: [-73.57, 45.50], g: 'ca' },
+    { n: 'Vancouver', c: [-123.12, 49.28], g: 'ca' },
     { n: 'Sydney', c: [151.21, -33.87], g: 'au' },
     { n: 'Melbourne', c: [144.96, -37.81], g: 'au' }
   ];
@@ -122,11 +125,12 @@
     us: 'Supported by JDZ Solutions, along with other major U.S. cities not listed here.',
     uk: 'Supported by JDZ Solutions, with clients and partners across the United Kingdom.',
     in: 'Supported by JDZ Solutions, with clients and partners across India.',
-    au: 'Expanding. JDZ Solutions is bringing its work to Australia.'
+    au: 'Expanding. JDZ Solutions is bringing its work to Australia.',
+    ca: 'Expanding. JDZ Solutions is bringing its work to Canada.'
   };
   var HOME = { n: 'Florida', note: 'Home base of JDZ Solutions.' };
   CITIES.forEach(function (city) {
-    var future = city.g === 'au';
+    var future = city.g === 'au' || city.g === 'ca';
     var us = city.g === 'us';
     if (!city.noLine) city.arc = el('path', { stroke: '#bff3ff', 'stroke-width': future ? 1.3 : us ? .9 : 1.6, 'stroke-dasharray': future ? '2 8' : us ? '3 6' : '5 7', opacity: future ? .55 : us ? .45 : .85, 'class': future ? '' : 'gs-flow' }, gArcs);
     city.dot = el('circle', future ? { r: 4.5, fill: 'none', stroke: '#ffffff', 'stroke-width': 1.8 } : { r: us ? 2.6 : 4.5, fill: '#ffffff' }, gDots);
@@ -159,6 +163,10 @@
   document.addEventListener('pointerdown', function (e) { if (!svg.contains(e.target) && !pop.contains(e.target)) closePop(); });
   function draw(lonDeg) {
     var L0 = lonDeg * rad;
+    R = BASE_R * zoom;
+    q('.gs-limb').setAttribute('r', f(R));
+    var deco = Math.max(0, 1 - (zoom - 1) / 0.6);   // rings and base fade out as it zooms in
+    q('.gs-rings').style.opacity = .75 * deco; q('.gs-base').style.opacity = .85 * deco;
     q('.gs-grat').setAttribute('d', grat(L0));
     q('.gs-land').setAttribute('d', landFill(L0));
     q('.gs-coast').setAttribute('d', coast(L0));
@@ -178,21 +186,56 @@
     pulse.style.display = q('.gs-fl').style.display = fp[2] > 0 ? '' : 'none';
   }
   // No motion on its own. Drag (mouse) or swipe sideways (touch) to spin it; it coasts to a stop.
-  var downX = 0, downY = 0, downTarget = null, lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
-  function setTilt(t) { tilt = Math.max(REST_LAT - TILT, Math.min(REST_LAT + TILT, t)); LAT0 = tilt * Math.PI / 180; }
+  var lastTap = 0, tapX = 0, tapY = 0, downX = 0, downY = 0, downTarget = null, lon = REST_LON, tilt = REST_LAT, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0, raf = null, id = null, mouse = false;
+  function setTilt(t) {
+    var lo = zoom > 1 ? -60 : REST_LAT - TILT, hi = zoom > 1 ? 70 : REST_LAT + TILT;
+    tilt = Math.max(lo, Math.min(hi, t)); LAT0 = tilt * Math.PI / 180;
+  }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   svg.style.cursor = 'grab'; svg.style.touchAction = 'pan-y';
   draw(lon);
   var hint = document.createElement('p');
   hint.className = 'globe-hint';
-  hint.textContent = 'Drag to explore';
+  var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+  hint.textContent = 'Drag to explore \u00b7 ' + (fine ? 'Double-click' : 'Double-tap') + ' to zoom';
   svg.insertAdjacentElement('afterend', hint);
   wrap.appendChild(pop);
 
+  // Screen point -> longitude/latitude on the globe (null if off the globe).
+  function unproject(clientX, clientY) {
+    var b = svg.getBoundingClientRect(), k = 800 / b.width;
+    var x = (clientX - b.left) * k - CX, y = -((clientY - b.top) * k - CY), rho = Math.hypot(x, y) / R;
+    if (rho > 1) return null;
+    var c = Math.asin(rho), L0 = lon * rad;
+    if (rho === 0) return [lon, tilt];
+    var lat = Math.asin(Math.cos(c) * Math.sin(LAT0) + y * Math.sin(c) * Math.cos(LAT0) / (rho * R));
+    var lo = L0 + Math.atan2(x * Math.sin(c), rho * R * Math.cos(c) * Math.cos(LAT0) - y * Math.sin(c) * Math.sin(LAT0));
+    return [lo / rad, lat / rad];
+  }
+  function animateTo(toLon, toTilt, toZoom, done) {
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    var dl = ((toLon - lon) % 360 + 540) % 360 - 180, fl0 = lon, ft = tilt, fz = zoom, t0 = null, DUR = 700;
+    if (reduce) { zoom = toZoom; lon = fl0 + dl; setTilt(toTilt); draw(lon); if (done) done(); return; }
+    function step(now) {
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - t, 3);
+      zoom = fz + (toZoom - fz) * e; lon = fl0 + dl * e; setTilt(ft + (toTilt - ft) * e); draw(lon);
+      if (t < 1) raf = requestAnimationFrame(step); else { raf = null; if (done) done(); }
+    }
+    raf = requestAnimationFrame(step);
+  }
+  function toggleZoom(cx, cy) {
+    clearTimeout(homeTimer);
+    if (zoom > 1) { animateTo(lon, Math.max(REST_LAT - TILT, Math.min(REST_LAT + TILT, tilt)), 1, scheduleHome); return; }
+    var at = unproject(cx, cy) || [lon, tilt];
+    zoom = 1.0001;   // lets the target tilt go beyond the normal range
+    animateTo(at[0], at[1], ZOOM_IN);
+  }
   // A few seconds after the visitor lets go, ease back so Florida is home again.
   var homeTimer = null;
   function scheduleHome() {
     clearTimeout(homeTimer);
+    if (zoom > 1) return;   // exploring up close: stay put until they zoom back out
     homeTimer = setTimeout(function () {
       var diff = ((REST_LON - lon) % 360 + 540) % 360 - 180;   // shortest way round
       var tdiff = REST_LAT - tilt;
@@ -222,7 +265,7 @@
   });
   svg.addEventListener('pointermove', function (e) {
     if (!dragging || e.pointerId !== id) return;
-    var scale = 180 / svg.getBoundingClientRect().width;   // a full drag across turns it about half way
+    var scale = 180 / svg.getBoundingClientRect().width / zoom;   // a full drag across turns it about half way
     var d = -(e.clientX - lastX) * scale;
     lon += d; vel = d; lastX = e.clientX; lastT = e.timeStamp;
     // Mouse only: drag up or down to tilt (phones keep vertical swipes for scrolling).
@@ -234,6 +277,11 @@
     dragging = false; svg.style.cursor = 'grab';
     // A tap (barely moved) on a dot opens its note; anything else was a drag.
     if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+      // Two quick taps (or a double-click) zoom in on that spot, or back out.
+      if (e.timeStamp - lastTap < 320 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) {
+        lastTap = 0; closePop(); toggleZoom(e.clientX, e.clientY); return;
+      }
+      lastTap = e.timeStamp; tapX = e.clientX; tapY = e.clientY;
       if (downTarget && downTarget.__city) openPop(downTarget.__city); else closePop();
       return;
     }
