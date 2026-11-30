@@ -196,7 +196,7 @@
   function openPop(city) {
     openCity = city;
     pop.querySelector('em').textContent = city === HOME ? 'Home base' : (city.g === 'au' || city.g === 'ca') ? 'Expanding market' : 'Current market';
-    pop.querySelector('em').className = (city.g === 'au' || city.g === 'ca') ? 'is-next' : '';
+    pop.querySelector('em').className = city === HOME ? 'is-home' : (city.g === 'au' || city.g === 'ca') ? 'is-next' : '';
     pop.querySelector('strong').textContent = city.n;
     pop.querySelector('span').textContent = city.note || NOTES[city.g];
     pop.hidden = false; placePop();

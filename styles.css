@@ -406,3 +406,4 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 .globe-pop strong { display: block; margin-bottom: 2px; color: var(--white); font-size: .86rem; }
 .globe-pop em { display: block; margin-bottom: 2px; color: var(--cyan); font-size: .64rem; font-style: normal; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .globe-pop em.is-next { color: #9fb3c8; }
+.globe-pop em.is-home { color: #ffc766; }
