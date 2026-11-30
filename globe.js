@@ -299,12 +299,15 @@
     }
     raf = requestAnimationFrame(step);
   }
+  // Double-click steps in twice (good for small countries like the UK), then a third zooms back out.
+  var ZOOM_LEVELS = [1, ZOOM_IN, 6];
   function toggleZoom(cx, cy) {
     clearTimeout(homeTimer);
-    if (zoom > 1) { animateTo(lon, Math.max(REST_LAT - TILT, Math.min(REST_LAT + TILT, tilt)), 1, scheduleHome); return; }
+    var next = ZOOM_LEVELS.filter(function (z) { return z > zoom + 0.01; })[0];
+    if (!next) { animateTo(lon, Math.max(REST_LAT - TILT, Math.min(REST_LAT + TILT, tilt)), 1, scheduleHome); return; }
     var at = unproject(cx, cy) || [lon, tilt];
-    zoom = 1.0001;   // lets the target tilt go beyond the normal range
-    animateTo(at[0], at[1], ZOOM_IN);
+    if (zoom === 1) zoom = 1.0001;   // lets the target tilt go beyond the normal range
+    animateTo(at[0], at[1], next);
   }
   // A few seconds after the visitor lets go, ease back so Florida is home again.
   var homeTimer = null;
